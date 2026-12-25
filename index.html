@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roof-to-Reserve</title><meta name="claude:search" content="A clickable rainwater harvesting app prototype for a residential building. Residents request non-drinking water and report faults; staff open the outlet, repair and log work. Uses sample data.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#e8f2f4;--card:#fff;--ink:#16323c;--a:#0b6e8a;--on:#fff;--w:#a63d12}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f25;--card:#172b33;--ink:#e6f1f4;--a:#63c3da;--on:#06222b;--w:#f09a72}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f25;--card:#172b33;--ink:#e6f1f4;--a:#63c3da;--on:#06222b;--w:#f09a72}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:360px;margin:auto;padding:12px}nav{display:flex;gap:4px;margin-bottom:10px}
+button{font:inherit;cursor:pointer;border:2px solid var(--a);border-radius:8px;background:var(--a);color:var(--on);padding:10px;width:100%;margin-top:8px}
+nav button{background:none;color:var(--ink);font-size:13px;padding:6px 2px;margin:0}section{background:var(--card);border-radius:14px;padding:16px}h1{font-size:21px;margin:0 0 8px}
+.n{border-left:5px solid var(--w);padding-left:10px}.tank{border:3px solid var(--a);border-radius:4px 4px 18px 18px;height:100px;background:linear-gradient(var(--card) 35%,var(--a) 35%);display:grid;place-items:center;color:var(--on)}label{display:block;margin:6px 0}</style></head><body><main><nav id="nav"></nav><section id="s" aria-live="polite"></section></main>
+<script>
+let v='home',req=null,use='',fault=null,msg='',log=[];
+const b=(t,f)=>`<button onclick="${f}">${t}</button>`,n=t=>`<p class="n">${t}</p>`;
+function go(x){v=x;msg='';draw()}
+function ask(u){if(u=='Drinking'){msg='Request refused. This water is not safe for drinking. Use your normal drinking supply.'}else{use=u;req='sent';msg=''}draw()}
+function openOut(){req='open';draw()}
+function collect(){log.unshift('Water collected for '+use.toLowerCase());req=null;msg='Collection logged.';draw()}
+function report(f){fault=f;req=null;v='problem';draw()}
+function fix(){const c=[...document.querySelectorAll('input')];if(!c.every(x=>x.checked)){msg='Tick every check before reopening.';return draw()}log.unshift(fault+' fixed, checked and outlet reopened');fault=null;msg='Outlet reopened.';draw()}
+function draw(){
+nav.innerHTML=[['home','Home'],['how','Guide'],['request','Request'],['problem','Problem'],['staff','Staff']].map(x=>b(x[1],`go('${x[0]}')`)).join('');
+let h='';
+if(v=='home')h=`<h1>Roof-to-Reserve</h1><p>Resident view, Block A</p><div class="tank">About 65% full</div><p>Updated by staff today, 9:00 AM (sample)</p>${n('<b>Not for drinking.</b> Gardening and common-area cleaning only.')}<p>Outlet: <b>${fault?'Unavailable':'Available on request'}</b></p>${b('See how it works',"go('how')")}${b('Request water',"go('request')")}`;
+if(v=='how')h=`<h1>From roof to use</h1><ol><li>Roof catches rain</li><li>Gutters and downpipes carry it</li><li>Leaf screen stops debris</li><li>First-flush diverter removes the dirty first runoff</li><li>Filter cleans suspended dirt</li><li>Covered tank stores it, with a safe overflow</li><li>Marked outlet supplies non-drinking water</li></ol><p>Contact: building manager</p>${b('Request water',"go('request')")}`;
+if(v=='request'){h='<h1>Request water</h1>';
+if(fault)h+=n('Outlet unavailable. New requests are paused until staff finish the repair.');
+else if(req=='sent')h+=n(`<b>Request sent</b> for ${use.toLowerCase()}. Waiting for staff to open the outlet.`)+b('Switch to staff view',"go('staff')");
+else if(req=='open')h+=n(`<b>Outlet open.</b> Collect your water for ${use.toLowerCase()}.`)+b('Confirm collection','collect()');
+else h+=(msg?n(msg):'')+'<p>What will you use it for?</p>'+b('Gardening',"ask('Gardening')")+b('Common-area cleaning',"ask('Cleaning')")+b('Drinking (not allowed)',"ask('Drinking')")}
+if(v=='problem')h=fault?`<h1>Problem reported</h1>${n(`<b>${fault}.</b> Outlet marked unavailable. Staff can see your report.`)}${b('Switch to staff view',"go('staff')")}`:`<h1>Report a problem</h1><p>What is wrong?</p>${b('Slow flow',"report('Slow flow')")}${b('Leak or overflow',"report('Leak or overflow')")}`;
+if(v=='staff'){h='<h1>Staff view</h1>'+(msg?n(msg):'');
+if(fault)h+=n('<b>Open report:</b> '+fault)+(fault=='Slow flow'?['Screen and filter cleaned','Flow and water checked']:['Qualified technician confirmed the repair','Flow and water checked']).map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')+b('Log work and reopen outlet','fix()');
+else if(req=='sent')h+=n('<b>Pending request:</b> '+use)+b('Open outlet','openOut()');
+else if(req=='open')h+=n('Outlet open for '+use.toLowerCase()+'.')+b('Switch to resident view',"go('request')");
+else h+='<p>No pending requests.</p>';
+h+='<h2>Maintenance and use log</h2><ul>'+(log.length?log.map(x=>`<li>${x}</li>`).join(''):'<li>No entries yet</li>')+'</ul>'}
+s.innerHTML=h}
+draw();
+</script></body></html>
