@@ -1,38 +1,1059 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roof-to-Reserve</title><meta name="claude:search" content="A clickable rainwater harvesting app prototype for a residential building. Residents request non-drinking water and report faults; staff open the outlet, repair and log work. Uses sample data.">
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#e8f2f4;--card:#fff;--ink:#16323c;--a:#0b6e8a;--on:#fff;--w:#a63d12}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f25;--card:#172b33;--ink:#e6f1f4;--a:#63c3da;--on:#06222b;--w:#f09a72}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f25;--card:#172b33;--ink:#e6f1f4;--a:#63c3da;--on:#06222b;--w:#f09a72}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:360px;margin:auto;padding:12px}nav{display:flex;gap:4px;margin-bottom:10px}
-button{font:inherit;cursor:pointer;border:2px solid var(--a);border-radius:8px;background:var(--a);color:var(--on);padding:10px;width:100%;margin-top:8px}
-nav button{background:none;color:var(--ink);font-size:13px;padding:6px 2px;margin:0}section{background:var(--card);border-radius:14px;padding:16px}h1{font-size:21px;margin:0 0 8px}
-.n{border-left:5px solid var(--w);padding-left:10px}.tank{border:3px solid var(--a);border-radius:4px 4px 18px 18px;height:100px;background:linear-gradient(var(--card) 35%,var(--a) 35%);display:grid;place-items:center;color:var(--on)}label{display:block;margin:6px 0}</style></head><body><main><nav id="nav"></nav><section id="s" aria-live="polite"></section></main>
-<script>
-let v='home',req=null,use='',fault=null,msg='',log=[];
-const b=(t,f)=>`<button onclick="${f}">${t}</button>`,n=t=>`<p class="n">${t}</p>`;
-function go(x){v=x;msg='';draw()}
-function ask(u){if(u=='Drinking'){msg='Request refused. This water is not safe for drinking. Use your normal drinking supply.'}else{use=u;req='sent';msg=''}draw()}
-function openOut(){req='open';draw()}
-function collect(){log.unshift('Water collected for '+use.toLowerCase());req=null;msg='Collection logged.';draw()}
-function report(f){fault=f;req=null;v='problem';draw()}
-function fix(){const c=[...document.querySelectorAll('input')];if(!c.every(x=>x.checked)){msg='Tick every check before reopening.';return draw()}log.unshift(fault+' fixed, checked and outlet reopened');fault=null;msg='Outlet reopened.';draw()}
-function draw(){
-nav.innerHTML=[['home','Home'],['how','Guide'],['request','Request'],['problem','Problem'],['staff','Staff']].map(x=>b(x[1],`go('${x[0]}')`)).join('');
-let h='';
-if(v=='home')h=`<h1>Roof-to-Reserve</h1><p>Resident view, Block A</p><div class="tank">About 65% full</div><p>Updated by staff today, 9:00 AM (sample)</p>${n('<b>Not for drinking.</b> Gardening and common-area cleaning only.')}<p>Outlet: <b>${fault?'Unavailable':'Available on request'}</b></p>${b('See how it works',"go('how')")}${b('Request water',"go('request')")}`;
-if(v=='how')h=`<h1>From roof to use</h1><ol><li>Roof catches rain</li><li>Gutters and downpipes carry it</li><li>Leaf screen stops debris</li><li>First-flush diverter removes the dirty first runoff</li><li>Filter cleans suspended dirt</li><li>Covered tank stores it, with a safe overflow</li><li>Marked outlet supplies non-drinking water</li></ol><p>Contact: building manager</p>${b('Request water',"go('request')")}`;
-if(v=='request'){h='<h1>Request water</h1>';
-if(fault)h+=n('Outlet unavailable. New requests are paused until staff finish the repair.');
-else if(req=='sent')h+=n(`<b>Request sent</b> for ${use.toLowerCase()}. Waiting for staff to open the outlet.`)+b('Switch to staff view',"go('staff')");
-else if(req=='open')h+=n(`<b>Outlet open.</b> Collect your water for ${use.toLowerCase()}.`)+b('Confirm collection','collect()');
-else h+=(msg?n(msg):'')+'<p>What will you use it for?</p>'+b('Gardening',"ask('Gardening')")+b('Common-area cleaning',"ask('Cleaning')")+b('Drinking (not allowed)',"ask('Drinking')")}
-if(v=='problem')h=fault?`<h1>Problem reported</h1>${n(`<b>${fault}.</b> Outlet marked unavailable. Staff can see your report.`)}${b('Switch to staff view',"go('staff')")}`:`<h1>Report a problem</h1><p>What is wrong?</p>${b('Slow flow',"report('Slow flow')")}${b('Leak or overflow',"report('Leak or overflow')")}`;
-if(v=='staff'){h='<h1>Staff view</h1>'+(msg?n(msg):'');
-if(fault)h+=n('<b>Open report:</b> '+fault)+(fault=='Slow flow'?['Screen and filter cleaned','Flow and water checked']:['Qualified technician confirmed the repair','Flow and water checked']).map(t=>`<label><input type="checkbox"> ${t}</label>`).join('')+b('Log work and reopen outlet','fix()');
-else if(req=='sent')h+=n('<b>Pending request:</b> '+use)+b('Open outlet','openOut()');
-else if(req=='open')h+=n('Outlet open for '+use.toLowerCase()+'.')+b('Switch to resident view',"go('request')");
-else h+='<p>No pending requests.</p>';
-h+='<h2>Maintenance and use log</h2><ul>'+(log.length?log.map(x=>`<li>${x}</li>`).join(''):'<li>No entries yet</li>')+'</ul>'}
-s.innerHTML=h}
-draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roof-to-Reserve</title>
+  <style>
+    :root {
+      --bg: #E8F2F4;
+      --card: #FFFFFF;
+      --teal: #10718C;
+      --teal-dark: #0D5D73;
+      --dark: #16323C;
+      --muted: #5C727A;
+      --orange: #A63D12;
+      --warn-bg: #FDF4EE;
+      --warn-border: #E2BAA2;
+      --dis-bg: #CFDCE1;
+      --dis-text: #60747C;
+      --divider: #D8E5E9;
+      --staff-border: #91A8B0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 12px 28px;
+      background: var(--bg);
+      color: var(--dark);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top navigation bar (Finding 3: separated Staff tab with live badge) */
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 2px solid var(--teal);
+      background: var(--bg);
+      color: var(--dark);
+      border-radius: 11px;
+      padding: 8px 9px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: #DCECF0;
+    }
+
+    .nav-btn.active {
+      background: var(--teal);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-btn:focus-visible,
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #6BB5C9;
+      outline-offset: 2px;
+    }
+
+    .nav-divider {
+      width: 1.5px;
+      height: 24px;
+      background: #B0C6CD;
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .nav-staff {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      background: #F7FAFB;
+      border-color: var(--staff-border);
+      font-weight: 500;
+    }
+
+    .nav-staff.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Card layout */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 2px 10px rgba(22, 50, 60, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2 {
+      margin: 0 0 6px;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .card-header h2 {
+      margin: 0;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      color: var(--dark);
+    }
+
+    .role-pill {
+      background: #EBF3F5;
+      color: var(--teal);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Tank visual on Home */
+    .tank {
+      position: relative;
+      height: 138px;
+      border: 3.5px solid var(--teal);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFFFFF;
+      margin: 14px 0 16px;
+    }
+
+    .tank-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 65%;
+      background: var(--teal);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 18px;
+      transition: height 0.3s ease;
+    }
+
+    .tank-label {
+      color: #FFFFFF;
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+
+    .timestamp {
+      margin: 0 0 16px;
+      font-size: 0.98rem;
+      color: var(--dark);
+    }
+
+    /* Orange-bar callout strip */
+    .accent-line {
+      border-left: 5px solid var(--orange);
+      padding: 3px 0 3px 12px;
+      margin: 0 0 18px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--dark);
+    }
+
+    .outlet-line {
+      margin: 0 0 20px;
+      font-size: 1rem;
+    }
+
+    .status-ok { color: var(--dark); }
+    .status-open { color: var(--teal); }
+    .status-warn { color: var(--orange); }
+
+    /* Buttons (Finding 3: primary vs secondary hierarchy) */
+    .btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn + .btn {
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--teal);
+      border: 2px solid var(--teal);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F0F8FA;
+    }
+
+    .btn:disabled {
+      background: var(--dis-bg);
+      color: var(--dis-text);
+      cursor: not-allowed;
+      border: none;
+    }
+
+    .home-problem-link {
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--teal);
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--teal);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Finding 1: non-interactive warning banner */
+    .warning-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-left: 6px solid var(--orange);
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-top: 18px;
+      color: var(--dark);
+    }
+
+    .warning-banner svg {
+      flex-shrink: 0;
+    }
+
+    .warning-banner strong {
+      display: block;
+      color: var(--orange);
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+
+    .warning-banner p {
+      margin: 0;
+      font-size: 0.89rem;
+      line-height: 1.38;
+    }
+
+    .helper-tip {
+      margin: 12px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Feedback / confirmation boxes */
+    .status-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .status-box-teal {
+      background: #E9F4F7;
+      border: 1.5px solid #B6DAE3;
+      color: var(--dark);
+    }
+
+    .status-box-teal strong {
+      color: var(--teal);
+    }
+
+    .status-box-warn {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--dark);
+    }
+
+    .status-box-warn strong {
+      color: var(--orange);
+    }
+
+    .status-box .btn {
+      margin-top: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    /* Optional short note on Problem screen */
+    .field-label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #C2D4DA;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--dark);
+      margin-bottom: 14px;
+      background: #FFFFFF;
+    }
+
+    /* Guide list */
+    .guide-list {
+      margin: 10px 0 20px;
+      padding-left: 20px;
+      line-height: 1.55;
+      font-size: 0.96rem;
+    }
+
+    .guide-list li {
+      margin-bottom: 8px;
+    }
+
+    /* Staff view panels (Finding 2: disabled reopen button + helper hint) */
+    .staff-panel {
+      margin-top: 14px;
+      padding-bottom: 6px;
+    }
+
+    .request-box {
+      background: #F4F9FA;
+      border: 1.5px solid #C6DEE4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .request-box p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .request-meta {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .reopen-hint {
+      text-align: center;
+      color: var(--orange);
+      font-size: 0.82rem;
+      margin: 8px 0 0;
+    }
+
+    .empty-state {
+      background: #F5F9FA;
+      border: 1px solid #D9E6EA;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* Timestamped Maintenance and use log */
+    .section-divider {
+      border: none;
+      border-top: 1.5px solid var(--divider);
+      margin: 22px 0 16px;
+    }
+
+    .log-title {
+      margin: 0 0 12px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #EEF4F6;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .dot-orange { background: var(--orange); }
+    .dot-teal { background: var(--teal); }
+    .dot-muted { background: var(--muted); }
+
+    .log-text {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--dark);
+      line-height: 1.35;
+    }
+
+    .log-meta {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 390px) {
+      .nav-btn {
+        font-size: 0.78rem;
+        padding: 7px 6px;
+      }
+      .nav-staff {
+        padding: 7px 8px;
+      }
+      .card {
+        padding: 18px 15px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="topnav" aria-label="Main navigation">
+      <div class="nav-group">
+        <button id="navHome" class="nav-btn active" type="button" aria-current="page">Home</button>
+        <button id="navGuide" class="nav-btn" type="button">Guide</button>
+        <button id="navRequest" class="nav-btn" type="button">Request</button>
+        <button id="navProblem" class="nav-btn" type="button">Problem</button>
+      </div>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button id="navStaff" class="nav-btn nav-staff" type="button">
+        <span>Staff</span>
+        <span id="staffBadge" class="badge hidden" aria-label="Pending items">0</span>
+      </button>
+    </nav>
+
+    <!-- HOME SCREEN -->
+    <section id="screenHome" class="card">
+      <h1>Roof-to-Reserve</h1>
+      <p class="subtitle">Resident view, Block A</p>
+
+      <div class="tank" aria-label="Rainwater tank level">
+        <div id="tankFill" class="tank-fill">
+          <span id="tankLabel" class="tank-label">About 65% full</span>
+        </div>
+      </div>
+
+      <p class="timestamp">Updated by staff today, 9:00 AM</p>
+
+      <div class="accent-line">
+        <strong>Not for drinking.</strong> Gardening and common-area cleaning only.
+      </div>
+
+      <p class="outlet-line">
+        Outlet: <strong id="outletStatusText" class="status-ok">Available on request</strong>
+      </p>
+
+      <button id="homeReqBtn" class="btn btn-primary" type="button">Request water</button>
+      <button id="homeGuideBtn" class="btn btn-secondary" type="button">See how it works</button>
+
+      <p class="home-problem-link">
+        Water trickling or leaking?
+        <button id="homeProblemLink" class="text-link" type="button">Report a problem</button>
+      </p>
+    </section>
+
+    <!-- GUIDE SCREEN -->
+    <section id="screenGuide" class="card hidden">
+      <h2>How it works</h2>
+      <p class="subtitle">Using Block A’s rainwater reserve safely</p>
+
+      <ol class="guide-list">
+        <li>Roof rainwater is filtered and stored in the Block A reserve tank.</li>
+        <li><strong>Not for drinking.</strong> Use it only for gardening and common-area cleaning.</li>
+        <li>Tap <strong>Request water</strong> to log your use and notify staff to open the outlet.</li>
+        <li>If water is only trickling or leaking, use <strong>Report a problem</strong> so staff can pause and inspect the outlet.</li>
+      </ol>
+
+      <button id="guideReqBtn" class="btn btn-primary" type="button">Request water</button>
+      <button id="guideHomeBtn" class="btn btn-secondary" type="button">Back to Home</button>
+    </section>
+
+    <!-- REQUEST WATER SCREEN (Finding 1 fix) -->
+    <section id="screenRequest" class="card hidden">
+      <h2>Request water</h2>
+      <p class="subtitle">What will you use it for?</p>
+
+      <div id="reqUnavailableNote" class="status-box status-box-warn hidden" role="status">
+        <strong>Outlet unavailable.</strong> A fault report is open. Maintenance staff are checking the outlet before reopening it.
+      </div>
+
+      <div style="margin-top: 14px;">
+        <button id="btnGarden" class="btn btn-primary" type="button">Gardening</button>
+        <button id="btnClean" class="btn btn-primary" type="button">Common-area cleaning</button>
+      </div>
+
+      <div class="warning-banner" role="note">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A63D12" stroke-width="2.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="6" y1="18" x2="18" y2="6"></line>
+        </svg>
+        <div>
+          <strong>Not allowed for drinking</strong>
+          <p>Stored rainwater is for gardening and common-area cleaning only.</p>
+        </div>
+      </div>
+
+      <p class="helper-tip">Tip: Pick a permitted use above to log your collection.</p>
+
+      <div id="reqConfirmation" class="status-box status-box-teal hidden" role="status">
+        <span id="reqConfirmText"></span>
+        <button id="reqHomeBtn" class="btn btn-secondary" type="button">Back to Home</button>
+      </div>
+    </section>
+
+    <!-- REPORT A PROBLEM SCREEN -->
+    <section id="screenProblem" class="card hidden">
+      <h2>Report a problem</h2>
+      <p class="subtitle">What is wrong?</p>
+
+      <label class="field-label" for="problemNote">Short note or tap location (optional)</label>
+      <input
+        id="problemNote"
+        class="text-input"
+        type="text"
+        maxlength="80"
+        placeholder="e.g., Ground-floor garden tap"
+      />
+
+      <button id="btnSlowFlow" class="btn btn-primary" type="button">Slow flow</button>
+      <button id="btnLeak" class="btn btn-primary" type="button">Leak or overflow</button>
+
+      <p class="helper-tip">Reporting a problem pauses the outlet and alerts maintenance staff.</p>
+
+      <div id="problemConfirmation" class="status-box status-box-warn hidden" role="status">
+        <span id="problemConfirmText"></span>
+        <button id="problemHomeBtn" class="btn btn-secondary" type="button">Back to Home</button>
+      </div>
+    </section>
+
+    <!-- STAFF VIEW SCREEN (Finding 2 fix) -->
+    <section id="screenStaff" class="card hidden">
+      <div class="card-header">
+        <h2>Staff view</h2>
+        <span class="role-pill">Maintenance role</span>
+      </div>
+
+      <div id="staffFeedback" class="status-box status-box-teal hidden" role="status"></div>
+
+      <!-- Pending resident request (S1) -->
+      <div id="staffRequestCard" class="request-box hidden">
+        <p>
+          <strong id="pendingRequestTitle">Pending request</strong>
+          <span id="pendingRequestMeta" class="request-meta"></span>
+        </p>
+        <button id="openOutletBtn" class="btn btn-primary" type="button">Open outlet</button>
+      </div>
+
+      <!-- Option to close after collection is finished -->
+      <div id="staffOpenOutletCard" class="request-box hidden">
+        <p>
+          <strong>Outlet is currently open</strong>
+          <span class="request-meta">Close the tap once collection finishes to return it to standby.</span>
+        </p>
+        <button id="closeOutletBtn" class="btn btn-secondary" type="button">Close outlet</button>
+      </div>
+
+      <!-- Open fault report and safety checklist (S2) -->
+      <div id="staffReportCard" class="staff-panel hidden">
+        <div class="accent-line">
+          <strong>Open report:</strong>
+          <span id="openReportType">Slow flow (Outlet paused)</span>
+          <span id="openReportNote" class="request-meta hidden"></span>
+        </div>
+
+        <label class="check-row">
+          <input id="chkFilter" type="checkbox" />
+          <span>Screen and filter cleaned</span>
+        </label>
+
+        <label class="check-row">
+          <input id="chkFlow" type="checkbox" />
+          <span>Flow and water checked</span>
+        </label>
+
+        <button id="reopenBtn" class="btn btn-primary" type="button" disabled>
+          Log work and reopen outlet
+        </button>
+        <p id="reopenHint" class="reopen-hint">Tick both checks above to enable reopening</p>
+      </div>
+
+      <p id="staffEmptyNote" class="empty-state hidden">
+        No pending requests or open reports right now. Outlet is available on request.
+      </p>
+
+      <hr class="section-divider" />
+      <h3 class="log-title">Maintenance and use log</h3>
+      <ul id="logList" class="log-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      tankPercent: 65,
+      outletStatus: "available", // "available" | "requested" | "open" | "unavailable"
+      pendingRequest: null,
+      openReport: null,
+      logs: [
+        {
+          text: "Water collected for gardening",
+          time: "28 Dec, 05:30 PM",
+          role: "Outlet opened by staff",
+          color: "teal"
+        },
+        {
+          text: "Tank level updated: 65% full",
+          time: "28 Dec, 09:00 AM",
+          role: "Verified by caretaker",
+          color: "muted"
+        }
+      ]
+    };
+
+    const screens = {
+      home: document.getElementById("screenHome"),
+      guide: document.getElementById("screenGuide"),
+      request: document.getElementById("screenRequest"),
+      problem: document.getElementById("screenProblem"),
+      staff: document.getElementById("screenStaff")
+    };
+
+    const navButtons = {
+      home: document.getElementById("navHome"),
+      guide: document.getElementById("navGuide"),
+      request: document.getElementById("navRequest"),
+      problem: document.getElementById("navProblem"),
+      staff: document.getElementById("navStaff")
+    };
+
+    const staffBadge = document.getElementById("staffBadge");
+    const tankFill = document.getElementById("tankFill");
+    const tankLabel = document.getElementById("tankLabel");
+    const outletStatusText = document.getElementById("outletStatusText");
+
+    const reqUnavailableNote = document.getElementById("reqUnavailableNote");
+    const btnGarden = document.getElementById("btnGarden");
+    const btnClean = document.getElementById("btnClean");
+    const reqConfirmation = document.getElementById("reqConfirmation");
+    const reqConfirmText = document.getElementById("reqConfirmText");
+
+    const problemNote = document.getElementById("problemNote");
+    const btnSlowFlow = document.getElementById("btnSlowFlow");
+    const btnLeak = document.getElementById("btnLeak");
+    const problemConfirmation = document.getElementById("problemConfirmation");
+    const problemConfirmText = document.getElementById("problemConfirmText");
+
+    const staffFeedback = document.getElementById("staffFeedback");
+    const staffRequestCard = document.getElementById("staffRequestCard");
+    const pendingRequestTitle = document.getElementById("pendingRequestTitle");
+    const pendingRequestMeta = document.getElementById("pendingRequestMeta");
+    const openOutletBtn = document.getElementById("openOutletBtn");
+    const staffOpenOutletCard = document.getElementById("staffOpenOutletCard");
+    const closeOutletBtn = document.getElementById("closeOutletBtn");
+
+    const staffReportCard = document.getElementById("staffReportCard");
+    const openReportType = document.getElementById("openReportType");
+    const openReportNote = document.getElementById("openReportNote");
+    const chkFilter = document.getElementById("chkFilter");
+    const chkFlow = document.getElementById("chkFlow");
+    const reopenBtn = document.getElementById("reopenBtn");
+    const reopenHint = document.getElementById("reopenHint");
+    const staffEmptyNote = document.getElementById("staffEmptyNote");
+    const logList = document.getElementById("logList");
+
+    function formatNow() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short"
+      });
+      const timePart = now
+        .toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        })
+        .toUpperCase();
+      return `${datePart}, ${timePart}`;
+    }
+
+    function addLog(text, role, color) {
+      state.logs.unshift({
+        text,
+        time: formatNow(),
+        role,
+        color
+      });
+    }
+
+    function updateReopenState() {
+      const ready = chkFilter.checked && chkFlow.checked;
+      reopenBtn.disabled = !ready;
+      reopenHint.classList.toggle("hidden", ready);
+    }
+
+    function renderState() {
+      tankFill.style.height = state.tankPercent + "%";
+      tankLabel.textContent = `About ${state.tankPercent}% full`;
+
+      // Outlet status display
+      outletStatusText.className = "";
+      if (state.outletStatus === "available") {
+        outletStatusText.textContent = "Available on request";
+        outletStatusText.classList.add("status-ok");
+      } else if (state.outletStatus === "requested") {
+        outletStatusText.textContent = "Request pending";
+        outletStatusText.classList.add("status-warn");
+      } else if (state.outletStatus === "open") {
+        outletStatusText.textContent = "Open for collection";
+        outletStatusText.classList.add("status-open");
+      } else {
+        outletStatusText.textContent = "Unavailable (fault reported)";
+        outletStatusText.classList.add("status-warn");
+      }
+
+      // Live Staff badge count
+      const pendingCount = (state.pendingRequest ? 1 : 0) + (state.openReport ? 1 : 0);
+      if (pendingCount > 0) {
+        staffBadge.textContent = String(pendingCount);
+        staffBadge.classList.remove("hidden");
+      } else {
+        staffBadge.classList.add("hidden");
+      }
+
+      // Request screen guard if outlet paused
+      const blocked = state.outletStatus === "unavailable";
+      reqUnavailableNote.classList.toggle("hidden", !blocked);
+      btnGarden.disabled = blocked;
+      btnClean.disabled = blocked;
+
+      // Staff cards
+      if (state.pendingRequest) {
+        pendingRequestTitle.textContent = `Pending request: ${state.pendingRequest.use}`;
+        pendingRequestMeta.textContent = `${state.pendingRequest.time} • Resident • Block A`;
+        staffRequestCard.classList.remove("hidden");
+      } else {
+        staffRequestCard.classList.add("hidden");
+      }
+
+      const showCloseCard = state.outletStatus === "open" && !state.pendingRequest;
+      staffOpenOutletCard.classList.toggle("hidden", !showCloseCard);
+
+      if (state.openReport) {
+        openReportType.textContent = `${state.openReport.type} (Outlet paused)`;
+        if (state.openReport.note) {
+          openReportNote.textContent = `Resident note: ${state.openReport.note}`;
+          openReportNote.classList.remove("hidden");
+        } else {
+          openReportNote.classList.add("hidden");
+        }
+        staffReportCard.classList.remove("hidden");
+      } else {
+        staffReportCard.classList.add("hidden");
+      }
+
+      const nothingOpen =
+        !state.pendingRequest && !state.openReport && state.outletStatus !== "open";
+      staffEmptyNote.classList.toggle("hidden", !nothingOpen);
+
+      updateReopenState();
+
+      // Render Maintenance and use log safely
+      logList.innerHTML = "";
+      state.logs.forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "log-item";
+
+        const dot = document.createElement("span");
+        dot.className = `log-dot dot-${entry.color}`;
+        dot.setAttribute("aria-hidden", "true");
+
+        const body = document.createElement("div");
+
+        const title = document.createElement("span");
+        title.className = "log-text";
+        title.textContent = entry.text;
+
+        const meta = document.createElement("span");
+        meta.className = "log-meta";
+        meta.textContent = `${entry.time} • ${entry.role}`;
+
+        body.appendChild(title);
+        body.appendChild(meta);
+        li.appendChild(dot);
+        li.appendChild(body);
+        logList.appendChild(li);
+      });
+    }
+
+    function showScreen(name) {
+      Object.keys(screens).forEach((key) => {
+        const active = key === name;
+        screens[key].classList.toggle("hidden", !active);
+        navButtons[key].classList.toggle("active", active);
+        if (active) {
+          navButtons[key].setAttribute("aria-current", "page");
+        } else {
+          navButtons[key].removeAttribute("aria-current");
+        }
+      });
+
+      if (name !== "request") reqConfirmation.classList.add("hidden");
+      if (name !== "problem") problemConfirmation.classList.add("hidden");
+      if (name !== "staff") staffFeedback.classList.add("hidden");
+
+      renderState();
+    }
+
+    function handleWaterRequest(use) {
+      if (state.outletStatus === "unavailable") return;
+      const ts = formatNow();
+      state.pendingRequest = { use, time: ts };
+      state.outletStatus = "requested";
+      addLog(`Water requested for ${use.toLowerCase()}`, "Resident • Block A", "teal");
+
+      reqConfirmText.innerHTML = "";
+      const strong = document.createElement("strong");
+      strong.textContent = "Collection logged";
+      reqConfirmText.appendChild(strong);
+      reqConfirmText.appendChild(
+        document.createTextNode(
+          ` for ${use}. Staff have been notified to open the outlet.`
+        )
+      );
+      reqConfirmation.classList.remove("hidden");
+      renderState();
+    }
+
+    function handleReportFault(type) {
+      const note = problemNote.value.trim();
+      state.openReport = { type, note };
+      state.outletStatus = "unavailable";
+      const logLabel = note
+        ? `${type} reported — outlet paused (${note})`
+        : `${type} reported — outlet paused`;
+      addLog(logLabel, "Resident • Block A", "orange");
+      problemNote.value = "";
+
+      problemConfirmText.innerHTML = "";
+      const strong = document.createElement("strong");
+      strong.textContent = "Outlet unavailable.";
+      problemConfirmText.appendChild(strong);
+      problemConfirmText.appendChild(
+        document.createTextNode(
+          ` ${type} has been sent to maintenance staff for inspection.`
+        )
+      );
+      problemConfirmation.classList.remove("hidden");
+      renderState();
+    }
+
+    // Navigation events
+    navButtons.home.addEventListener("click", () => showScreen("home"));
+    navButtons.guide.addEventListener("click", () => showScreen("guide"));
+    navButtons.request.addEventListener("click", () => showScreen("request"));
+    navButtons.problem.addEventListener("click", () => showScreen("problem"));
+    navButtons.staff.addEventListener("click", () => showScreen("staff"));
+
+    document.getElementById("homeReqBtn").addEventListener("click", () => showScreen("request"));
+    document.getElementById("homeGuideBtn").addEventListener("click", () => showScreen("guide"));
+    document.getElementById("homeProblemLink").addEventListener("click", () => showScreen("problem"));
+
+    document.getElementById("guideReqBtn").addEventListener("click", () => showScreen("request"));
+    document.getElementById("guideHomeBtn").addEventListener("click", () => showScreen("home"));
+
+    document.getElementById("reqHomeBtn").addEventListener("click", () => showScreen("home"));
+    document.getElementById("problemHomeBtn").addEventListener("click", () => showScreen("home"));
+
+    // Resident actions
+    btnGarden.addEventListener("click", () => handleWaterRequest("Gardening"));
+    btnClean.addEventListener("click", () => handleWaterRequest("Common-area cleaning"));
+
+    btnSlowFlow.addEventListener("click", () => handleReportFault("Slow flow"));
+    btnLeak.addEventListener("click", () => handleReportFault("Leak or overflow"));
+
+    // Staff actions
+    openOutletBtn.addEventListener("click", () => {
+      if (!state.pendingRequest) return;
+      const useLabel = state.pendingRequest.use;
+      state.pendingRequest = null;
+      state.outletStatus = "open";
+      addLog(
+        `Water collected for ${useLabel.toLowerCase()}`,
+        "Outlet opened by staff",
+        "teal"
+      );
+      staffFeedback.textContent = `Outlet is opened for ${useLabel.toLowerCase()}.`;
+      staffFeedback.classList.remove("hidden");
+      renderState();
+    });
+
+    closeOutletBtn.addEventListener("click", () => {
+      state.outletStatus = "available";
+      addLog("Outlet closed after collection", "Maintenance staff", "muted");
+      staffFeedback.textContent = "Outlet returned to Available on request.";
+      staffFeedback.classList.remove("hidden");
+      renderState();
+    });
+
+    chkFilter.addEventListener("change", updateReopenState);
+    chkFlow.addEventListener("change", updateReopenState);
+
+    reopenBtn.addEventListener("click", () => {
+      if (!(chkFilter.checked && chkFlow.checked) || !state.openReport) return;
+      const issue = state.openReport.type.toLowerCase();
+      state.openReport = null;
+      state.outletStatus = state.pendingRequest ? "requested" : "available";
+      chkFilter.checked = false;
+      chkFlow.checked = false;
+      addLog(`Outlet reopened after ${issue} check`, "Maintenance staff", "teal");
+      staffFeedback.innerHTML = "";
+      const strong = document.createElement("strong");
+      strong.textContent = "Outlet reopened";
+      staffFeedback.appendChild(strong);
+      staffFeedback.appendChild(
+        document.createTextNode(
+          state.pendingRequest
+            ? " — a pending resident request is still waiting above."
+            : " and available on request."
+        )
+      );
+      staffFeedback.classList.remove("hidden");
+      renderState();
+    });
+
+    renderState();
+  </script>
+</body>
+</html>
